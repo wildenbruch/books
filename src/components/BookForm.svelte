@@ -11,6 +11,7 @@
   const initial = untrack(() => book);
   let title = $state(initial?.title ?? '');
   let author = $state(initial?.author ?? '');
+  let series = $state(initial?.series ?? '');
   let readOn = $state(initial?.readOn ?? today());
   let rating = $state(initial?.rating ?? 0);
   let coverBlob = $state(null);
@@ -55,6 +56,7 @@
         id: book?.id,
         title: title.trim(),
         author: author.trim(),
+        series: series.trim(),
         readOn,
         rating,
         coverBlob,
@@ -78,6 +80,10 @@
   <label class="field">
     <span>Author</span>
     <input class="input" bind:value={author} placeholder="Name" autocomplete="off" />
+  </label>
+  <label class="field">
+    <span>Series <em class="optional">optional</em></span>
+    <input class="input" bind:value={series} placeholder="e.g. Mistborn" autocomplete="off" />
   </label>
   <label class="field">
     <span>Read on</span>
@@ -129,6 +135,13 @@
 </form>
 
 <style>
+  .optional {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: 4px;
+  }
   .cover-row {
     display: flex;
     align-items: center;

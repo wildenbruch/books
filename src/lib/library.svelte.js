@@ -23,7 +23,7 @@ function replace(book) {
 }
 
 /**
- * @param {{id?: string, title: string, author: string, readOn: string, rating: number,
+ * @param {{id?: string, title: string, author: string, series?: string, readOn: string, rating: number,
  *          coverBlob?: Blob|null, removeCover?: boolean}} input
  */
 export async function saveBook(input) {
@@ -42,6 +42,7 @@ export async function saveBook(input) {
     id: existing?.id ?? crypto.randomUUID(),
     title: input.title,
     author: input.author,
+    series: input.series || '',
     readOn: input.readOn,
     rating: input.rating,
     coverId,

@@ -12,6 +12,10 @@
     <h3>{book.title}</h3>
     {#if book.author}<p class="author">{book.author}</p>{/if}
     <dl>
+      {#if book.series}
+        <dt>Series</dt>
+        <dd>{book.series}</dd>
+      {/if}
       <dt>Read on</dt>
       <dd>{formatDate(book.readOn)}</dd>
       <dt>Rating</dt>

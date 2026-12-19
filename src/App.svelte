@@ -24,7 +24,7 @@
     const terms = normalize(query).split(/\s+/).filter(Boolean);
     if (!terms.length) return books;
     return books.filter((b) => {
-      const hay = normalize(`${b.title} ${b.author}`);
+      const hay = normalize(`${b.title} ${b.author} ${b.series ?? ''}`);
       return terms.every((t) => hay.includes(t));
     });
   });
@@ -91,7 +91,7 @@
         class="input"
         type="search"
         bind:value={query}
-        placeholder="Search title or author"
+        placeholder="Search title, author or series"
         autocomplete="off"
         enterkeyhint="search"
       />
@@ -209,8 +209,8 @@
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 28px 24px;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 24px 20px;
   }
   .empty {
     text-align: center;
