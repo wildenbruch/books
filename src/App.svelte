@@ -20,7 +20,17 @@
       .toLowerCase();
 
   let books = $derived(lib.books.filter((b) => !b.deleted));
+  /** A query that is only a rating (0–5, half steps, "4.5" or "4,5") filters by exact rating. */
+  function ratingQuery(q) {
+    const m = /^\s*([0-5])(?:[.,](0|5))?\s*$/.exec(q);
+    if (!m) return null;
+    const value = Number(m[1]) + (m[2] === '5' ? 0.5 : 0);
+    return value <= 5 ? value : null;
+  }
+
   let filtered = $derived.by(() => {
+    const rating = ratingQuery(query);
+    if (rating !== null) return books.filter((b) => b.rating === rating);
     const terms = normalize(query).split(/\s+/).filter(Boolean);
     if (!terms.length) return books;
     return books.filter((b) => {
@@ -107,7 +117,11 @@
   {:else if lib.loaded && filtered.length === 0}
     <div class="empty">
       <p class="empty-title">No matches</p>
-      <p>Nothing found for “{query.trim()}”.</p>
+      {#if ratingQuery(query) !== null}
+        <p>No books rated {ratingQuery(query)} / 5.</p>
+      {:else}
+        <p>Nothing found for “{query.trim()}”.</p>
+      {/if}
     </div>
   {/if}
 
