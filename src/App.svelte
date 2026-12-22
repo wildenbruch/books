@@ -6,6 +6,7 @@
   import Sheet from './components/Sheet.svelte';
   import SyncButton from './components/SyncButton.svelte';
   import SyncPanel from './components/SyncPanel.svelte';
+  import { FUTURE } from './lib/dates.js';
 
   let query = $state('');
   let detailsId = $state(null);
@@ -30,7 +31,9 @@
 
   let filtered = $derived.by(() => {
     const rating = ratingQuery(query);
-    if (rating !== null) return books.filter((b) => b.rating === rating);
+    // Unrated future reads aren't "rated 0", so they stay out of a rating search.
+    if (rating !== null)
+      return books.filter((b) => b.rating === rating && !(b.readOn === FUTURE && b.rating === 0));
     const terms = normalize(query).split(/\s+/).filter(Boolean);
     if (!terms.length) return books;
     return books.filter((b) => {
@@ -38,13 +41,15 @@
       return terms.every((t) => hay.includes(t));
     });
   });
+  // Future reads come first, then the newest finish dates, then books without a date.
+  const sortKey = (b) => (b.readOn === FUTURE ? '9999' : b.readOn ?? '');
   let groups = $derived.by(() => {
     const sorted = [...filtered].sort(
-      (a, b) => (b.readOn ?? '').localeCompare(a.readOn ?? '') || b.createdAt - a.createdAt
+      (a, b) => sortKey(b).localeCompare(sortKey(a)) || b.createdAt - a.createdAt
     );
     const map = new Map();
     for (const book of sorted) {
-      const year = book.readOn ? book.readOn.slice(0, 4) : 'No date';
+      const year = book.readOn === FUTURE ? 'Future reads' : book.readOn ? book.readOn.slice(0, 4) : 'No date';
       if (!map.has(year)) map.set(year, []);
       map.get(year).push(book);
     }

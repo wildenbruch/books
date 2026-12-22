@@ -5,7 +5,11 @@ export function today() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+/** The special "read on" value of a book you plan to read. */
+export const FUTURE = 'future';
+
 export function formatDate(iso) {
+  if (iso === FUTURE) return 'Future read';
   if (!iso) return 'No date';
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });

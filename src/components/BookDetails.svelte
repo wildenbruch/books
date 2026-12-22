@@ -1,7 +1,7 @@
 <script>
   import CoverArt from './CoverArt.svelte';
   import StarRating from './StarRating.svelte';
-  import { formatDate } from '../lib/dates.js';
+  import { formatDate, FUTURE } from '../lib/dates.js';
 
   let { book, onedit } = $props();
 </script>
@@ -16,13 +16,19 @@
         <dt>Series</dt>
         <dd>{book.series}</dd>
       {/if}
-      <dt>Read on</dt>
-      <dd>{formatDate(book.readOn)}</dd>
-      <dt>Rating</dt>
-      <dd class="rating">
-        <StarRating value={book.rating} readonly size={18} />
-        <span>{book.rating} / 5</span>
-      </dd>
+      {#if book.readOn === FUTURE}
+        <dt class="full">Future read</dt>
+      {:else}
+        <dt>Read on</dt>
+        <dd>{formatDate(book.readOn)}</dd>
+      {/if}
+      {#if book.readOn !== FUTURE || book.rating > 0}
+        <dt>Rating</dt>
+        <dd class="rating">
+          <StarRating value={book.rating} readonly size={18} />
+          <span>{book.rating} / 5</span>
+        </dd>
+      {/if}
     </dl>
   </div>
 </div>
@@ -67,6 +73,9 @@
   }
   dd {
     margin: 0;
+  }
+  dt.full {
+    grid-column: 1 / -1;
   }
   .rating {
     display: flex;

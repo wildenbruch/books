@@ -3,7 +3,7 @@
   import StarRating from './StarRating.svelte';
   import { processCover } from '../lib/image.js';
   import { coverUrl } from '../lib/covers.svelte.js';
-  import { today } from '../lib/dates.js';
+  import { today, FUTURE } from '../lib/dates.js';
 
   let { book = null, onsave, ondelete } = $props();
 
@@ -12,7 +12,9 @@
   let title = $state(initial?.title ?? '');
   let author = $state(initial?.author ?? '');
   let series = $state(initial?.series ?? '');
-  let readOn = $state(initial?.readOn ?? today());
+  let future = $state(initial?.readOn === FUTURE);
+  // The date picker keeps its own value while "Future read" is on, so switching back restores it.
+  let readOn = $state(initial?.readOn && initial.readOn !== FUTURE ? initial.readOn : today());
   let rating = $state(initial?.rating ?? 0);
   let coverBlob = $state(null);
   let removeCover = $state(false);
@@ -57,7 +59,7 @@
         title: title.trim(),
         author: author.trim(),
         series: series.trim(),
-        readOn,
+        readOn: future ? FUTURE : readOn,
         rating,
         coverBlob,
         removeCover,
@@ -85,10 +87,17 @@
     <span>Series <em class="optional">optional</em></span>
     <input class="input" bind:value={series} placeholder="e.g. Mistborn" autocomplete="off" />
   </label>
-  <label class="field">
-    <span>Read on</span>
-    <input class="input" type="date" bind:value={readOn} />
-  </label>
+  <div class="field">
+    <label for="read-on">Read on</label>
+    <div class="date-row">
+      <input id="read-on" class="input" type="date" bind:value={readOn} disabled={future} />
+      <label class="switch">
+        <input type="checkbox" role="switch" bind:checked={future} />
+        <span class="track" aria-hidden="true"></span>
+        <span>Future read</span>
+      </label>
+    </div>
+  </div>
 
   <div class="field">
     <span>Cover</span>
@@ -141,6 +150,70 @@
     color: var(--muted);
     font-size: 13px;
     margin-left: 4px;
+  }
+  .field > label {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .date-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .date-row .input {
+    flex: 1;
+    min-width: 0;
+  }
+  .date-row .input:disabled {
+    opacity: 0.4;
+  }
+  .switch {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .track {
+    position: relative;
+    width: 46px;
+    height: 28px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--muted) 30%, transparent);
+    transition: background 0.2s ease;
+  }
+  .track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+    transition: transform 0.2s ease;
+  }
+  .switch input:checked + .track {
+    background: var(--accent);
+  }
+  .switch input:checked + .track::after {
+    transform: translateX(18px);
+    background: var(--accent-text);
+  }
+  .switch input:focus-visible + .track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .cover-row {
     display: flex;
