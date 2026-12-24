@@ -4,6 +4,7 @@
   import { processCover } from '../lib/image.js';
   import { coverUrl } from '../lib/covers.svelte.js';
   import { today, FUTURE } from '../lib/dates.js';
+  import { ratingOf } from '../lib/rating.js';
 
   let { book = null, onsave, ondelete } = $props();
 
@@ -15,7 +16,7 @@
   let future = $state(initial?.readOn === FUTURE);
   // The date picker keeps its own value while "Future read" is on, so switching back restores it.
   let readOn = $state(initial?.readOn && initial.readOn !== FUTURE ? initial.readOn : today());
-  let rating = $state(initial?.rating ?? 0);
+  let rating = $state(initial ? ratingOf(initial) : null);
   let coverBlob = $state(null);
   let removeCover = $state(false);
   let preview = $state(null);

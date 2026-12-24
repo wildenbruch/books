@@ -7,6 +7,7 @@
   import SyncButton from './components/SyncButton.svelte';
   import SyncPanel from './components/SyncPanel.svelte';
   import { FUTURE } from './lib/dates.js';
+  import { ratingOf } from './lib/rating.js';
 
   let query = $state('');
   let detailsId = $state(null);
@@ -31,9 +32,7 @@
 
   let filtered = $derived.by(() => {
     const rating = ratingQuery(query);
-    // Unrated future reads aren't "rated 0", so they stay out of a rating search.
-    if (rating !== null)
-      return books.filter((b) => b.rating === rating && !(b.readOn === FUTURE && b.rating === 0));
+    if (rating !== null) return books.filter((b) => ratingOf(b) === rating);
     const terms = normalize(query).split(/\s+/).filter(Boolean);
     if (!terms.length) return books;
     return books.filter((b) => {

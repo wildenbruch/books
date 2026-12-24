@@ -2,8 +2,10 @@
   import CoverArt from './CoverArt.svelte';
   import StarRating from './StarRating.svelte';
   import { formatDate, FUTURE } from '../lib/dates.js';
+  import { ratingOf } from '../lib/rating.js';
 
   let { book, onedit } = $props();
+  let rating = $derived(ratingOf(book));
 </script>
 
 <div class="details">
@@ -22,12 +24,15 @@
         <dt>Read on</dt>
         <dd>{formatDate(book.readOn)}</dd>
       {/if}
-      {#if book.readOn !== FUTURE || book.rating > 0}
+      {#if rating !== null}
         <dt>Rating</dt>
         <dd class="rating">
-          <StarRating value={book.rating} readonly size={18} />
-          <span>{book.rating} / 5</span>
+          <StarRating value={rating} readonly size={18} />
+          <span>{rating} / 5</span>
         </dd>
+      {:else if book.readOn !== FUTURE}
+        <dt>Rating</dt>
+        <dd>Unrated</dd>
       {/if}
     </dl>
   </div>

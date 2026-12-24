@@ -1,20 +1,19 @@
 <script>
   import CoverArt from './CoverArt.svelte';
 
-  import { FUTURE } from '../lib/dates.js';
+  import { ratingOf } from '../lib/rating.js';
 
   let { book, onclick } = $props();
-  // A future read has no rating yet, unless one was given.
-  let rated = $derived(book.readOn !== FUTURE || book.rating > 0);
+  let rating = $derived(ratingOf(book));
 </script>
 
 <button
   class="card"
   {onclick}
-  aria-label="{book.title}{book.author ? ` by ${book.author}` : ''}, {rated ? `${book.rating} of 5` : 'future read'}"
+  aria-label="{book.title}{book.author ? ` by ${book.author}` : ''}, {rating === null ? 'unrated' : `${rating} of 5`}"
 >
   <CoverArt {book} />
-  {#if rated}<span class="badge">{book.rating} / 5</span>{/if}
+  {#if rating !== null}<span class="badge">{rating} / 5</span>{/if}
 </button>
 
 <style>

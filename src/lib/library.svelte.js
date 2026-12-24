@@ -23,7 +23,7 @@ function replace(book) {
 }
 
 /**
- * @param {{id?: string, title: string, author: string, series?: string, readOn: string, rating: number,
+ * @param {{id?: string, title: string, author: string, series?: string, readOn: string, rating: number|null,
  *          coverBlob?: Blob|null, removeCover?: boolean}} input
  */
 export async function saveBook(input) {
